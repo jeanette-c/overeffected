@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>Scene Creator reference manual</title>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+		<meta name="description" content="This is the reference manual for the Scene Creator, a collection of Csound User Defined Opcodes (UDOs) and templates to write semi-realistic scenes in stereo or binaural 3D." />
+		<meta name="keywords" content="Csound, scene, audio, UDO, library, procedural audio, algorithmic composition" /"
+		<meta name="author" content="Jeanette C." />
+	</head>
+
+	<body>
+		<header>
+			<h1><a id="MainMenu">Csound Scene Creator reference manual</a></h1>
+			<nav>
+				<ul>
+					<li><a href="#intro">What is the Scene Creator?</a></li>
+					<li><a href="#usage">Basic usage</a></li>
+					<li><a href="#instruments">Instrument documentation</a></li>
+				</ul>
+			</nav>
+			<hr />
+		</header>
+		<main>
+			<section>
+				<h2><a id="intro">What is the Scene Creator?</a></h2>
+				<p>The Scene Creator is a collection of tools to create semi-realistic audio scene with Csound. It is focused on plain stereo with a few basic tools for binaural 3D. The Scene Creator consists of one big template CSD file, which forms the basis of all work, a collection of User Defined Opcodes and a few separate Csound instruments that the user can paste into a project at will.</p>
+				<p>The code was tested with Csound version 6.18. It may be compatible with versions down to 6.16. Do NOT be surprised, however, if it results in runtime errors with older versions.</p>
+				<p>The code is licensed under the GNU General Public License (GPL) version 3. A copy of this license is provided in the file COPYING.</p>
+				<p><a href="MainMenu">[Back to main menu]</a></p>
+				<hr />
+			</section>
+
+			<section>
+				<h2><a id="usage">Basic usage</a></h2>
+				<p>You can, of course, use the UDOs by themselves. Do check whether a particular UDO requires including any of the other. SceneDist, SceneGetListener and SceneSetListener, in particular, are required by a few of the other User Defined Opcodes.</p>
+				<p>That aside, here are the basic steps to use this collection to your advantage.</p>
+				<ol>
+					<li>Create a new project folder.</li>
+					<li>Copy all .udo into that project folder.</li>
+					<li>Copy the template.csd file into your project folder and rename it to something sensible. This will be the main project file. From now on, it is called &quot;the project file&quot;</li>
+					<li>Edit the project file. By searching for the word &quot;LOOK&quot;, all capital letters, you will find important points in the file.</li>
+					<li>Here are three more keywords, all capital letters, to search for. This will give you quicker access and make it easier to use the file.</li>
+					<li>AUTOMATE this will bring you to the automation settings in the master instrument. The master instrument is the global output bus. You can automate the volume, lowpass and highpass filter and stereo width of the global output, the delay bus, the reverb bus and/or the raw sound. If you don't need any automation, you don't have to edit this at all.</li>
+					<li>SOURCE This is the preset place in the file to put your own instruments. You can write your own instruments or paste and edit some of the template instruments here.</li>
+					<li>SCENE This will bring you to the PlayScene instrument, which defined the main time line. There are already lines to start the master output, delay instruments or reverb, which you can use and again one section set aside to run your own sound sources.</li>
+					<li>Finally, at the very end of the file you will see the line to run the PlayScene instrument. Adjust the duration to your requirements.</li>
+				</ol>
+				<h3>How to write your own instruments</h3>
+				<p>Here are a few essential tips. In essence: your audio needs X and Y coordinates and it should be sent to the delay, the reverb and the master out. The latter, to mix the direct sound with the reflections.</p>
+				<ul>
+					<li>Give your audio X and Y coordinates, either at k-rate or i-time. If your audio moves, use the ScenePan opcode, which in &quot;real&quot; mode also uses the Doppler effect.</li>
+					<li>Send your sound to the global delay. At the moment there are two delays: DelayStereo and DelayReal. DelayReal is recommended. If DelayReal is set to &quot;Quad mode&quot;, a fake 2D delay, then use SceneDelayQ. If the delay is in stereo mode then use SceneDelayS.</li>
+					<li>Send your audio to the reverb. Use SceneReverbS for normal stereo scenes. The binaural reverb has not been implemented yet. It will follow, since mechanisms can be taken from other code.</li>
+					<li>Send the panned audio direct to the master output, use SceneSendS for that.</li>
+				</ul>
+				<p>A simple instrument which uses these mechanisms is included in the template file. Search for the string &quot;instr Test&quot;. It generates a sawtooth using the vco2 Csound opcode, sets up the listener, because it is designed to be the only instrument for a scene. Then it sets up changing X and Y coordinates, uses ScenePan and finally output the panned audio to all three busses.</p>
+				<p><a href="MainMenu">[Back to main menu]</a></p>
+				<hr />
+			</section>
+
+			<section>
+				<h2><a id="instruments">Instrument documentation</a></h2>
+				<p>As described in the introduction, the Scene Creator is based around one major template file, the project file. This file contains a few global instruments. If you look inside the PlayScene instrument you will see short descriptions and commented out lines to run every one of them. Here is a more detailed description of these instruments.</p>
+				<nav>
+					<ol>
+						<li><a href="#InstrConfig">Config - basic configuration</a></li>
+						<li><a href="#InstrMaster">Master - the global audio output bus</a></li>
+						<li><a href="#InstrDelayStereo">DelayStereo - a simple stereo delay</a></li>
+						<li><a href="#InstrDelayReal">DelayReal - a more realistic delay</a></li>
+						<li><a href="#InstrReverbStereo">ReverbStereo - the stereo reverb</a></li>
+						<li><a href="#InstrReverb3D">Reverb3D - the binaural 3D reverb</a></li>
+						<li><a href="#InstrPlayScene">PlayScene - the main driver for the scene</a></li>
+					</ol>
+				</nav>
+				<h3><a id="InstrConfig">Config - basic configuration</a></h3>
+				<p>The config instrument is called in every project to set up a few basic details and make them available throughout the whole scene. For that Csound channels are used. Here are the parameters:</p>
+				<ul>
+					<li>p4 = Temperature in degrees Celsius: this sets the air temperature of your scene. This has an impact on the speed of sound and thus a few other side effects. It is limited to the range of -40 to +50 degrees</li>
+					<li>p5 = Humidity: the relative humidity, in the range of 0 to 1, mostly has an impact on the loss of high frequencies in air.</li>
+					<li>p6 = Reference Distance in meters: this value tells the system at which distance from a sound source, the given volume has been measured. It also tells a few opcodes the actual scale. It is in the range of 0.1 to 10. Experiment and see what happens.</li>
+				</ul>
+				<hr />
+				<h3><a id="InstrMaster">Master - the global audio output bus</a></h3>
+				<p>This instrument must also be called in EVERY scene. It receives raw audio, audio from the delay and reverb bus. It mixes them and allows you to apply a few global automations to it. So you can perform fade in and fade out. Here are the instrument parameters:</p>
+				<ul>
+					<li>p4 = DC offset remove: whether or not to automatically remove DC offset. 0=do not remove the DC offset, 1=do remove the DC offset</li>
+				</ul>
+				<p>If you search for the string &quot;AUTOMATION&quot; or even &quot;LOOK AUTOMATION&quot; you will see the sketch to automate volume, highpass and lowpass filter cutoff and stereo width. You can automate these for the global output, which is the most obvious case. But you can also separately automate the delay, reverb or raw bus output. All these automations can run side by side. If you don't need any automation, you don't have to go there. Everything is set to default values.</p>
+				<hr />
+				<h3><a id="InstrDelayStereo">DelayStereo - a simple stereo delay</a></h3>
+				<p>This is a stereo delay based on the delay that was used in the &quot;Behind Reality&quot; piece. It is perfectly functional, but offers less features and &quot;realism&quot; than the new DelayReal, described later.Here are the parameters:</p>
+				<ul>
+					<li>p4 = Left Distance in meters: this is the distance to the left wall in meters, basically just a value to set the left delay time. The delay time is calculated by using the speed of sound.</li>
+					<li>p5 = Right Distance in meters: The same as above only for the right delay.</li>
+					<li>p6 = Left Feedback amount: this is in the range of 0 to 1.</li>
+					<li>p7 = Right Feedback amount; again in the range of 0 to 1</li>
+					<li>p8 = Left Damping: this is the cutoff frequency of a Butterworth lowpass filter put in the left delay line. This is in the range of 100 to 20000Hz.</li>
+					<li>p9 = Right Damping: the same lowpass cutoff frequency for the right delay line.</li>
+					<li>p10 = Reverb Send: this is the sent volume to the reverb bus. This is in the range of 0 to 1.</li>
+				</ul>
+				<hr />
+				<h3><a id="InstrDelayReal">DelayReal - a more realistic delay</a></h3>
+				<p>This delay is more realistic. It adapts to the listener's movements, uses distance based decrease in volume and high frequency loss in air. Here are its parameters:</p>
+				<ul>
+					<li>p4 = Mode: this is the basic working mode of the delay. 0=simple stereo, 1=2d mode. In 2d mode there are a few tweaks for fake 2d. If the delay is in stereo mode always use SceneDelayS to send your audio to the delay. If the delay is in 2d mode, always use SceneDelayQ to send your audio to the delay. These opcodes will adjust pre-delays, depending on where your audio sources are.</li>
+					<li>p5-p8 Distance in meters: these are the distances to the walls, left, right, front and back. These will change however, depending on where the sources are in the room. But they determine the width and depth of the space. they are in the range of 0.1 to 100. 0.1 is too small really, a suggested minimum of 1 or more is suggested.</li>
+					<li>p9-12 = Volume: the effective volume of the left, right, front and back delays. If you set a volume to 0, you practically turn off that delay. It gives you more control over the design of your space. Think of a courtyard with houses to three sides and open space to the remaining side or a street with with houses on one side, but nothing on the other three sides. This is in the range of 0 to 1.</li>
+					<li>p13-16 = Feedback: The feedback for the left, right, front and back delays. This is in the range of 0.0001 to .999.</li>
+					<li>p17-20 = Lowpass cutoff in Hz: the damping or lowpass filter that is in the feedback loops for the left, right, front and back delays. This is in the range of 100 to samplerate * 0.499.</li>
+					<li>p12 = Reverb Send: the amount of audio to be sent from the delays to the global reverb. This will be added to the direct reverb sends that you use. Or you can only sent to the delay and achieve a slightly different effect. Experiment!</li>
+				</ul>
+				<p>As you can see, this delay has many parameters, but it's worth it. Also with the prepared line to launch the delay, inside the PlayScene instrument, it is not that difficult.</p>
+				<hr />
+				<h3><a id="InstrReverbStereo">ReverbStereo - the stereo reverb</a></h3>
+				<p>This is the global reverb used for pure stereo scene, opposed to binaural scenes. This reverb is based on Csound's reverbsc. Here are the parameters:</p>
+				<ul>
+					<li>p4 = Feedback: the reverb feedback or size. This is in the range of 0 to 1, actually 0.001 to 0.999.</li>
+					<li>p5 = Lowpass Cutoff in Hz: this is high frequency damping of the reverb, in the range of 200 to samplerate * 0.499.</li>
+					<li>p6 = Modulation: this is the audio modulation parameter from reverbsc. It is unnatural, but adds more liveliness and movement to the reverb. This is in the range of 0 to 10. A value of 1 seems to be a good default.</li>
+					<li>p7 = Highpass Cutoff in Hz: After the reverb a highpass filter has been introduced. This is in the range of 20 to 400Hz.</li>
+				</ul>
+				<hr />
+				<h3><a id="InstrReverb3D">Reverb3D - the binaural 3D reverb</a></h3>
+				<p>This reverb has not been implemented yet. Code exists to quickly build it from other projects though.</p>
+				<hr />
+				<h3><a id="InstrPlayScene">PlayScene - the main driver for the scene</a></h3>
+				<p>In this instrument the global instruments above are launched and you should also use it to launch your own instruments. PlayScene has no parameters. You just run it from the CsScore section and tell it how long to run for.</p>
+				<p>The instrument is divided into a few logical sections. There is ana initialisation section at the top, of no interest. Then follow the launching of global instruments. Here you just pick the relevant delays and reverbs and set their parameters and so on. finally there is an open section to launch your own sounds and effects.</p>
+				<p><a href="MainMenu">[Back to main menu]</a></p>
+				<hr />
+			</section>
+	</body>
+</html>
