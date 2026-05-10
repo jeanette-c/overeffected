@@ -127,8 +127,8 @@ opcode m_ir_finalise, k, SSiij
 	; Now create the final IR tables
 	iOutStop = max:i(iStopL, iStopR) + 1
 	iOutLen = iOutStop - iSweepLen - 64 ; Remember the convolver partition size
-	iOutL = ftgen(0, 0, -iOutLen, 2, 0)
-	iOutR = ftgen(0, 0, -iOutLen, 2, 0)
+	iOutL = ftgentmp(0, 0, -iOutLen, 2, 0)
+	iOutR = ftgentmp(0, 0, -iOutLen, 2, 0)
 
 	; Copy the slice from the input tables
 	iSampleIndex = iSweepLen + 64 ; Plus the convolver partition size
