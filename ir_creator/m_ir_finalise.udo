@@ -3,7 +3,7 @@ m_ir_finalise - Process a stereo raw impulse response into a usable output
 
 DESCRIPTION
 m_ir_finalise takes two tables, holding the two channels of a raw IR, and
-processes them into one stereo audiofile that is usable by Csound and other
+processes them into one stereo audio file that is usable by Csound and other
 software tools to create convolution reverbs.
 This means that only the relevant samples will be cut from the raw data and
 it will be normalised to the range of -1 to 1, which is the usual range for
@@ -11,7 +11,7 @@ audio files.
 
 SYNTAX
 kReady m_ir_finalise SoutputAudioFile, SsweepAudioFile, iRawLeftFt, \
-	iRawRightFt[, iStopThreshhold]
+	iRawRightFt[, iStopThreshold, iStereoBalance]
 
 INITIALIZATION
 SoutputAudioFile - Name of the stereo audio file that the final IR should be
@@ -19,9 +19,13 @@ SoutputAudioFile - Name of the stereo audio file that the final IR should be
 SsweepAudioFile - Name of the audio file with the original sine sweep
 iRawLeftFt, iRawRightFt - The two ftables holding the left and right channel
 	of the raw impulse response
-iStopThreshhold (optional) - Threshhold in percent of the maximum volume at
+iStopThreshold (optional) - Threshold in percent of the maximum volume at
 	which the opcode stops copying data. In the range of 0 to .5
 	(Default: -1, i.e. 0.001)
+iStereoBalance (optional) - If this is non-zero the peak amplitudes of both
+	channels will be matched, so the reverb sounds centred in the middle of
+	the stereo panorama.
+	(Default: 0)
 
 PERFORMANCE
 kReady - This is 1 if the process is finished and 0 otherwise
@@ -30,8 +34,8 @@ CREDITS
 Author: Jeanette C.
 */
 
-opcode m_ir_finalise, k, SSiij
-	SoutFile, SsweepFile, iRawL, iRawR, iStopThresh xin
+opcode m_ir_finalise, k, SSiijo
+	SoutFile, SsweepFile, iRawL, iRawR, iStopThresh, iBalance xin
 	setksmps 1
 
 	; Initialisation and setup
@@ -47,7 +51,7 @@ opcode m_ir_finalise, k, SSiij
 		exitnow
 	endif
 
-	; Check the threshhold values
+	; Check the threshold values
 	if (iStopThresh <0) then
 		iStopThresh = .001
 	else
@@ -62,16 +66,19 @@ opcode m_ir_finalise, k, SSiij
 
 	; Now check the raw IR for maximum
 	iSampleIndex init iSweepLen + 64 ; Plus the convolver partition size
-	iMax init 0
+	iMaxL init 0
+	iMaxR init 0
 	while (iSampleIndex < iRawLen) do
 		iSampleL = tab_i(iSampleIndex, iRawL, 0)
 		iSampleR = tab_i(iSampleIndex, iRawR, 0)
-		iMax = max:i(iMax, abs:i(iSampleL), abs:i(iSampleR))
+		iMaxL = max:i(iMaxL, abs:i(iSampleL))
+		iMaxR = max:i(iMaxR, abs:i(iSampleR))
 		iSampleIndex += 1
 	od
+	iMax = max:i(iMaxL, iMaxR)
 
-	; Now find the points where the raw IR drops below the threshhold
-	; Go in reverse to find the first sample above the threshhold
+	; Now find the points where the raw IR drops below the threshold
+	; Go in reverse to find the first sample above the threshold
 	iSampleIndex = iRawLen - 1
 	iRevMax init 0
 	; Remeber the convolver partition size
@@ -79,13 +86,13 @@ opcode m_ir_finalise, k, SSiij
 		iSampleL = tab_i(iSampleIndex, iRawL, 0)
 		iSampleR = tab_i(iSampleIndex, iRawR, 0)
 		iCurMax = max:i(abs:i(iSampleL), abs:i(iSampleR))
-		if (iCurMax  >= (iMax * iStopThresh)) then
+		if (iCurMax >= (iMax * iStopThresh)) then
 			iRevMax = iSampleIndex
 		endif
 		iSampleIndex -= 1
 	od
 
-	; Now find the zero crossings after the threshhold
+	; Now find the zero crossings after the threshold
 	iStopL init 0
 	iStopR init 0
 	if (iRevMax == 0) then ; Copy to end of table
@@ -130,6 +137,17 @@ opcode m_ir_finalise, k, SSiij
 	iOutL = ftgentmp(0, 0, -iOutLen, 2, 0)
 	iOutR = ftgentmp(0, 0, -iOutLen, 2, 0)
 
+	; Find the maximum normalisation factor
+	;iNormL init 0
+	;iNormR init 0
+	if (iBalance != 0) then
+		iNormL init 1 / iMaxL
+		iNormR init 1 / iMaxR
+	else
+		iNormL init 1 / iMax
+		iNormR init 1 / iMax
+	endif
+
 	; Copy the slice from the input tables
 	iSampleIndex = iSweepLen + 64 ; Plus the convolver partition size
 	iOutIndex init 0
@@ -145,8 +163,8 @@ opcode m_ir_finalise, k, SSiij
 			iSampleR = 0
 		endif
 
-		tabw_i((iSampleL / iMax), iOutIndex, iOutL, 0)
-		tabw_i((iSampleR / iMax), iOutIndex, iOutR, 0)
+		tabw_i((iSampleL * iNormL), iOutIndex, iOutL, 0)
+		tabw_i((iSampleR * iNormR), iOutIndex, iOutR, 0)
 		iOutIndex += 1
 		iSampleIndex += 1
 	od

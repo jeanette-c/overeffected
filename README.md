@@ -6,10 +6,10 @@ every other Csound opcode. They have all been tested with Csound 6.16-6.18.
 Some of the subdirectories include collections of UDOs like the bell_telephone_sound or the scene_creator. These are
 made to work with each other, but can still be used by themselves.
 
-Very few of these projects are buit around instruments, like the handpan or
+Very few of these projects are built around instruments, like the handpan or
 autosampler.
 
-Still, everytying is well documented and most of these come with example files.
+Still, everything is well documented and most of these come with example files.
 
 As a rule of thumb: every directory beginning with m_ contains a single opcode.
 
@@ -31,8 +31,8 @@ As a rule of thumb: every directory beginning with m_ contains a single opcode.
     work together.
 * m_aerosound - An Aeolian harp, wind blowing across obstacles, based on the
     work by Rod Selfridge.
-* m_chorus - A simple chorus effect, losely inspired by the Roland Dimension C.
-* m_cubicon - A 3d wavetable oscillator, losely inspired by the 4ms SWN. This
+* m_chorus - A simple chorus effect, loosely inspired by the Roland Dimension C.
+* m_cubicon - A 3d wavetable oscillator, loosely inspired by the 4ms SWN. This
     can work with just the supplied UDOs and utility, but the .csd file is a
     really good starting point.
 * m_eurosignal - A UDO emulating the old EuroSignal paging system, that was
@@ -43,8 +43,8 @@ As a rule of thumb: every directory beginning with m_ contains a single opcode.
 * m_kquantiise - A control signal quantiser with several modes. Useful to get
     musical scales or other types of quantisation/stepping in control signals.
 * m_reverb - A shimmer-enabled reverb based on reverbsc.
-* m_risset_filter - A barber pole phaser
-* m_spectrip - A spectral/additive oscillator, losely inspired by the XAOC
+* m_Risset_filter - A barber pole phaser
+* m_spectrip - A spectral/additive oscillator, loosely inspired by the XAOC
     Devices Odessa Eurorack module.
 * pstn_phone_sound - Sound emulations of more modern telephones, still
     landline, a.k.a. pretty stupid telephone network.

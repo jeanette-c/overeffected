@@ -45,7 +45,7 @@ opcode m_aerosound, aa, kkkkkk
 	endif
 	kq = 1 / (kqinv * 0.01) ; invert the percentage
 	kq = port(kq, 0.5) ; smooth the q-value, in case of passing the reynolds
-			; threshhold in the if-statement above
+			; threshold in the if-statement above
 	kbaseamp = 0.000000003 * (klength * (kairspeed^6) * (sin(kelevation)^2) \
 		* (cos(kazimuth)^2)) / ((kdistance^2) * ((1 - kM * cos(kelevation)^4)))
 			; amplitude of the base frequency, the first factor is a static

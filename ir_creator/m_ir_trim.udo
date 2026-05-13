@@ -10,7 +10,7 @@ and let the opcode do the rest.
 
 SYNTAX
 kReady m_ir_trim SrecordingAudioFile, SoutputAudioFile, SsinesweepAudioFile \
-	[, iStartTime, iStopTime, iStartThreshhold, iStopThreshhold]
+	[, iStartTime, iStopTime, iStartThreshold, iStopThreshold]
 
 INITIALIZATION
 SrecordingAudioFile - The name of the audio file that holds the recording of
@@ -25,11 +25,11 @@ iStartTime (optional) - The estimated start time in seconds. If not specified
 iStopTime (optional) - The estimated stop time in seconds. If not specified
 	this defaults to the end of the recording
 	(Default: -1, i.e. end of recording)
-iStartThreshhold (optional) - The amplitude threshhold to detect the beginning
+iStartThreshold (optional) - The amplitude threshold to detect the beginning
 	of the sine sweep in percent of maximum peak. The range is limited to
 	0 to 0.5. If not specified this defaults to .1 (10% of the maximum)
 	(Default: -1, i.e. 0.1)
-iStopThreshhold (optional) - The amplitude threshhold to detect the end of
+iStopThreshold (optional) - The amplitude threshold to detect the end of
 	the recording, in percent of the maximum. This is limited to the range of
 	0 to 0.5. If not specified this defaults to 0.001 (0.1% of the maximum)
 	(Default: -1, i.e. 0.001)
@@ -99,7 +99,7 @@ opcode m_ir_trim, k, SSSojjj
 	; Choose the maximum of them both
 	iMax = max:i(iMaxL, iMaxR)
 
-	; Find first values above start threshhold
+	; Find first values above start threshold
 	iFirstPeakL init 0
 	iFirstPeakR init 0
 	iSampleIndex = iStartIndex
@@ -107,7 +107,7 @@ opcode m_ir_trim, k, SSSojjj
 		iSampleL = tab_i(iSampleIndex, iLeftFt, 0)
 		iSampleR = tab_i(iSampleIndex, iRightFt, 0)
 		
-		; Check if a sample is above the start threshhold
+		; Check if a sample is above the start threshold
 		if (iFirstPeakL == 0) then
 			if (abs:i(iSampleL) >= (iStartThresh * iMax)) then
 				iFirstPeakL = iSampleIndex
@@ -165,7 +165,7 @@ opcode m_ir_trim, k, SSSojjj
 		endif
 	endif
 
-	; Find the last value above the stop threshhold
+	; Find the last value above the stop threshold
 	iLastPeakL init 0
 	iLastPeakR init 0
 	iSampleIndex = iStopIndex

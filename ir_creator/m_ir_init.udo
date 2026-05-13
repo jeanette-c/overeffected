@@ -10,7 +10,7 @@ The sine sweep will be played through a speaker and recorded via microphones.
 The resultant recording of the sweep being played to the room is either
 directly in sync with the original sweep or it has to be edited, i.e. the right
 offset in the recording has to be found. Also the recording should end when
-the volume drops below a certain threshhold (usually -90dB or -70dB).
+the volume drops below a certain threshold (usually -90dB or -70dB).
 The resulting IR will be crated with the m_make_ir UDO.
 
 SYNTAX

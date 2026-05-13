@@ -1,4 +1,4 @@
-# IR creator - create usable IRs from recording live reverb
+# IR creator - create usable stereo IRs from recording live reverb
 These three opcodes can help you create an impulse response from a real room.
 This process takes a few simple steps, as shown in the 4 supplied CSD files.
 * Create the required sine sweep to play to the room

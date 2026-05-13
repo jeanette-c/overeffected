@@ -32,22 +32,30 @@ instr Finalise
 	SsweepFile = strget(p4)
 	iRawL init p5
 	iRawR init p6
-	prints("\nJBS finalling with left: %d, right: %d", iRawL, iRawR)
 	
 	; Set the output file
 	SoutFile = "ir.wav"
+	
+	; Actually finalise the IR
 	kReady = m_ir_finalise(SoutFile, SsweepFile, iRawL, iRawR)
 
+	; Turn off this instrument, when the work is done
 	if (kReady == 1) then
 		turnoff
 	endif
 endin
 
+
+; Run the complete deconvolution and finalisation process
 instr Run
 	; Set input params
 	SreverbFile = "reverb.wav"
 	SinverseFile = "inv.wav"
+
+	; Deconvolve the recorded reverb to create the raw IR
 	iRawLeft, iRawRight, kConved m_ir_dconv SreverbFile, SinverseFile, 0
+
+	; If the deconvolution is complete, run the finalisation
 	if (kConved == 1) then
 		schedulek("Finalise", 0, 3, "sine.wav", iRawLeft, iRawRight)
 		turnoff
